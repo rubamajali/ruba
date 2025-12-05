@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>سباق الزرقاء السريع</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #222;
+        font-family: "Tahoma", sans-serif;
+    }
+
+    canvas {
+        display: block;
+        background: linear-gradient(#444, #222);
+        margin: 0 auto;
+    }
+
+    #msg {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 10px 15px;
+        background: rgba(0,0,0,0.5);
+        color: #fff;
+        border-radius: 8px;
+        font-size: 20px;
+    }
+</style>
+</head>
+<body>
+
+<div id="msg">يلا بلّش… دوس عالسهمات!</div>
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let car = {
+    x: canvas.width / 2,
+    y: canvas.height - 150,
+    width: 60,
+    height: 100,
+    speed: 8
+};
+
+let roadSpeed = 5;
+let obstacles = [];
+let gameOver = false;
+
+// رسم السيارة
+function drawCar() {
+    ctx.fillStyle = "red";
+    ctx.fillRect(car.x, car.y, car.width, car.height);
+}
+
+// رسم العوائق
+function drawObstacles() {
+    ctx.fillStyle = "yellow";
+    obstacles.forEach(o => {
+        ctx.fillRect(o.x, o.y, o.w, o.h);
+    });
+}
+
+// إنشاء عائق
+function spawnObstacle() {
+    let w = 60;
+    let h = 100;
+    let x = Math.random() * (canvas.width - w);
+    obstacles.push({ x, y: -h, w, h });
+}
+
+// تحديث العوائق
+function updateObstacles() {
+    obstacles.forEach(o => o.y += roadSpeed);
+
+    obstacles = obstacles.filter(o => o.y < canvas.height + 200);
+}
+
+// كشف الاصطدام
+function checkCollision() {
+    for (let o of obstacles) {
+        if (
+            car.x < o.x + o.w &&
+            car.x + car.width > o.x &&
+            car.y < o.y + o.h &&
+            car.y + car.height > o.y
+        ) {
+            gameOver = true;
+        }
+    }
+}
+
+// الحركة
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function moveCar() {
+    if (keys["ArrowLeft"]) car.x -= car.speed;
+    if (keys["ArrowRight"]) car.x += car.speed;
+
+    // منع الخروج من الشاشة
+    car.x = Math.max(0, Math.min(canvas.width - car.width, car.x));
+}
+
+// اللعبة الرئيسية
+setInterval(() => {
+    if (!gameOver) spawnObstacle();
+}, 1200);
+
+function update() {
+    if (gameOver) {
+        document.getElementById("msg").textContent =
+            "خلصت اللعبه… يلا جدّع العب كمان مرّة!";
+        return;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    moveCar();
+    updateObstacles();
+
+    drawCar();
+    drawObstacles();
+    checkCollision();
+
+    roadSpeed += 0.002; // السرعة تزيد شوي شوي
+
+    requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
